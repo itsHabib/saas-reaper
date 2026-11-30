@@ -10,6 +10,8 @@ specimens:
     path: specimens/audit-ledger
   - name: notification-routing
     path: specimens/notification-routing
+  - name: incident-escalation
+    path: specimens/incident-escalation
   - name: ingress-tunnel
     path: specimens/ingress-tunnel
 

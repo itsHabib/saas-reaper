@@ -1,6 +1,7 @@
 .PHONY: setup work demo product-demo webhook-demo webhook-invariants webhook-proof \
 	audit-demo audit-invariants audit-proof \
 	notification-demo notification-invariants notification-proof \
+	incident-demo incident-invariants incident-proof \
 	check verify tunnel-demo tunnel-invariants tunnel-deploy-check tunnel-proof
 
 setup:
@@ -39,6 +40,14 @@ notification-invariants: setup
 
 notification-proof: check notification-demo notification-invariants
 
+incident-demo: setup
+	$(MAKE) -C specimens/incident-escalation demo
+
+incident-invariants: setup
+	$(MAKE) -C specimens/incident-escalation invariants
+
+incident-proof: check incident-demo incident-invariants
+
 tunnel-demo: setup
 	$(MAKE) -C specimens/ingress-tunnel demo
 
@@ -53,4 +62,4 @@ tunnel-proof: check tunnel-demo tunnel-invariants tunnel-deploy-check
 check: setup
 	./scripts/check.sh
 
-verify: product-demo webhook-proof audit-proof notification-proof tunnel-proof
+verify: product-demo webhook-proof audit-proof notification-proof incident-proof tunnel-proof
