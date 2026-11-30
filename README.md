@@ -154,6 +154,29 @@ make notification-invariants
 make notification-proof
 ```
 
+The incident-escalation specimen lives in
+[`specimens/incident-escalation`](specimens/incident-escalation). Incident
+paging is sold per seat as though the hard part were the pager, when the
+essential product is a durable escalation timer, an on-call rotation
+calculation, a bounded retry loop, and an append-only journal. Its
+compatibility claim is proven against a real, unmodified Prometheus
+Alertmanager container whose ordinary `pagerduty_configs` receiver points at
+the specimen's PagerDuty Events API v2 ingest endpoint: Alertmanager opens one
+incident with its own hashed dedup key, a repeat notification opens no second
+incident, the responder's signed page is accepted by the official Standard
+Webhooks Go verifier and rejected after one tampered character, a real SMTP
+server receives the email page, and Alertmanager's resolve closes the same
+incident. Its escalation timer is a durable column rather than an in-memory
+timer, so killing and rebooting the service on the same database with the clock
+advanced still fires the escalation. Voice, SMS, a mobile app, and a UI remain
+documented gaps, and the factory still generates feature-flag services only.
+
+```sh
+make incident-demo        # needs a Docker daemon
+make incident-invariants  # loopback only, no container runtime
+make incident-proof
+```
+
 The ingress-tunnel specimen lives in
 [`specimens/ingress-tunnel`](specimens/ingress-tunnel). Hosted tunnels are the
 purest case of the selection rule: the product is a persistent connection, a

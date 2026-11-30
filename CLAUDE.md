@@ -1,11 +1,12 @@
 # Agent operating guide
 
-This repository contains the SaaS Reaper factory and five customer-owned golden
+This repository contains the SaaS Reaper factory and six customer-owned golden
 specimens: the root Go feature-flag service, the independent Go outbound
 webhook-delivery module under `specimens/webhook-delivery/`, the independent
 Go append-only audit ledger under `specimens/audit-ledger/`, the independent
-Go notification-routing module under `specimens/notification-routing/`, and the
-independent ingress-tunnel module under `specimens/ingress-tunnel/`. The
+Go notification-routing module under `specimens/notification-routing/`, the
+independent Go incident-escalation module under `specimens/incident-escalation/`,
+and the independent ingress-tunnel module under `specimens/ingress-tunnel/`. The
 factory still composes feature-flag services only. The proofs are intentionally bounded;
 preserve their compatibility rules unless the operator explicitly expands them.
 
@@ -22,10 +23,11 @@ Read, in order:
 5. The nearest package source and tests for the change.
 6. The relevant repo skill under `skills/`.
 
-Webhook specimen work also reads `specimens/webhook-delivery/README.md`, and
-notification specimen work reads `specimens/notification-routing/README.md`.
-Keep each module independent: do not add a root import, `go.work`, or a webhook
-or notification capability to the factory as part of specimen maintenance.
+Webhook specimen work also reads `specimens/webhook-delivery/README.md`,
+notification specimen work reads `specimens/notification-routing/README.md`,
+and incident specimen work reads `specimens/incident-escalation/README.md`.
+Keep each module independent: do not add a root import, `go.work`, or a new
+capability to the factory as part of specimen maintenance.
 
 Audit ledger specimen work reads `specimens/audit-ledger/README.md`. That
 module keeps chain policy in `internal/ledger`, HTTP in `internal/api`, and
@@ -63,6 +65,8 @@ make audit-demo
 make audit-invariants
 make notification-demo
 make notification-invariants
+make incident-demo
+make incident-invariants
 make tunnel-demo
 make tunnel-invariants
 make tunnel-deploy-check
@@ -216,6 +220,9 @@ Agents may implement an operator-requested change and run validation. They may n
 - Notification routing: change only `specimens/notification-routing/`; run
   `make check`, `make notification-demo`, and `make notification-invariants`
   from the repository root.
+- Incident escalation: change only `specimens/incident-escalation/`; run
+  `make check`, `make incident-demo`, and `make incident-invariants` from the
+  repository root.
 - Ingress tunnel: change only `specimens/ingress-tunnel/`; run `make check`,
   `make tunnel-demo`, `make tunnel-invariants`, and `make tunnel-deploy-check`
   from the repository root.

@@ -28,4 +28,5 @@ examples/python/.venv/bin/python -m py_compile examples/python/client.py
 make -C specimens/webhook-delivery check
 make -C specimens/audit-ledger check
 make -C specimens/notification-routing check
+make -C specimens/incident-escalation check
 make -C specimens/ingress-tunnel check
