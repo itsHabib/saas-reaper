@@ -1,61 +1,56 @@
 <!-- reaper-work:v1 -->
-# Work: Customer-owned incident escalation specimen
+# Work: Code-review golden specimen
 
-Work-ID: incident-escalation-specimen
+Work-ID: code-review-specimen
 Status: active
-Subject: git:e6e760d17323e46058d4a830e02ca7c62776d0d0
+Subject: git:143facdf441c3853fb68be9f8381102e1c8342b0
 Stop-at: reviewed-change
 
 ## Outcome
 
-An in-repository, customer-owned Go incident-escalation specimen accepts
-PagerDuty Events API v2 events, deduplicates them into incidents, climbs a
-declared escalation ladder on a durable timer that survives restarts, resolves
-on-call responders from declared rotations and overrides, pages them over signed
-webhooks and SMTP using a planned incident snapshot with a bounded retry
-schedule and append-only audit, and proves its compatibility against a real,
-unmodified Prometheus Alertmanager.
+Ship a customer-owned pull-request code-review golden specimen under
+`specimens/code-review/` with verified GitHub webhook HMAC ingestion, three-way
+credential separation, zero-422 diff hunk coordinate resolution, SQLite
+incremental hunk caching with hunk-scoped thread resolution, stale-head
+cancellation, a three-stage review cascade (zero-token guards, parallel
+specialist passes, and a corroboration Signal Judge), an opt-in light-mode
+Review and Cost-Reaper Studio, and loopback-only demo and invariant proofs.
 
 ## Preserve
 
-- The feature-flags, webhook-delivery, audit-ledger, notification-routing, and ingress-tunnel specimens stay behaviorally unchanged.
-- `internal/factory/validate.go` continues to reject every capability other than `feature-flags`.
-- Policy, on-call resolution, HTTP transport, persistence, and worker mechanisms remain one-way layers with consumer-owned interfaces.
-- Management and incident-read credentials stay separate; the audit actor comes from the server principal, the routing key, or the timer, never request JSON.
-- Proof traffic stays on the local machine: invariants on loopback ports `1930x` (disjoint from `ingress-tunnel` `1950x`), and the demo on one private container network with no published port.
+- All six existing golden specimens (`feature-flags`, `webhook-delivery`, `audit-ledger`, `notification-routing`, `incident-escalation`, and `ingress-tunnel`) and factory compatibility pins (`Capability == "feature-flags"`) stay untouched.
+- Root `AGENTS.md` and `CLAUDE.md` remain byte-identical.
+- Loopback proof ports (`1961x`) stay disjoint from all other specimens (`1808x`, `1930x`, `1940x`, `1950x`, `1960x`), with zero external runtime network calls.
 
 ## Change
 
-- `specimens/incident-escalation/`: add the independent Go module, planned incident notification snapshot columns, `1930x` loopback port allocation, container-native Alertmanager demo, invariant probes, and scoped checks.
-- `scripts/setup.sh`: install the new specimen's pinned dependencies.
-- `scripts/check.sh`: include the new module in the root verification floor.
-- `Makefile`: expose incident demo, invariant, and complete specimen proof targets with `setup` prerequisites.
-- `.gitignore`: keep the demo's container scratch directory out of the repository proof.
-- `.github/workflows/ci.yml`: run the Docker-backed compatibility proof and the loopback invariants in a dedicated job.
-- `README.md`: describe the incident-escalation specimen, its Alertmanager proof, and its documented gaps.
-- `REAPER.yaml`: declare the incident-escalation specimen in the capability manifest.
-- `AGENTS.md`: record the incident-escalation specimen's commands and change recipe.
-- `CLAUDE.md`: keep the paired agent guide byte-identical with `AGENTS.md`.
-- `WORK.md`: bind this exact task, proof, and stop boundary to `origin/main`.
+- `specimens/code-review/`: Go + SQLite PR review engine, wire-strict mock GitHub server, opt-in light-mode Studio UI, unit tests, and loopback proof scripts.
+- `Makefile`: add `review-demo`, `review-invariants`, and `review-proof` targets.
+- `scripts/setup.sh`: download pinned module dependencies for `specimens/code-review`.
+- `scripts/check.sh`: include `make -C specimens/code-review check` in the fast verification floor.
+- `.github/workflows/ci.yml`: cache `specimens/code-review/go.sum` and run the `review-proof` loopback CI job.
+- `REAPER.yaml`: register `code-review` under `specimens`.
+- `AGENTS.md`: document `specimens/code-review` commands and change recipe.
+- `CLAUDE.md`: keep byte-identical with `AGENTS.md`.
+- `README.md`: index all seven golden specimens and document `specimens/code-review`.
+- `WORK.md`: bind active work contract and verification evidence to `origin/main`.
 
 ## Prove
 
-- Green: `make check` passes with nested Go race tests, strict lint, shell format, shellcheck, and boundary checks.
-- Green: `make incident-invariants` proves loopback Alertmanager ingest, dedup, escalation timer durability across restart, transport error redaction, and token separation on `1930x`.
-- Green: `make incident-demo` proves unmodified Prometheus Alertmanager compatibility in CI.
-- Red: a retry after incident escalation or resolution preserves the planned incident snapshot rather than sending mutated state, and raw destination URLs or SMTP replies never reach the audit read surface.
+- Green: `make check`, `make review-demo`, and `make review-invariants` pass across all seven specimens with race detection, `golangci-lint`, `shellcheck`, `shfmt`, `actionlint`, boundary checks, and `gitleaks`.
+- Red: tampered or missing webhook HMAC and cross-used admin/read bearer tokens return 401; out-of-hunk review comments are rejected with 422 by the wire-strict mock GitHub server unless promoted by the coordinate resolver; superseded SHA-1 runs abort without publishing stale reviews.
 
 ## Stop
 
-- Stop if the nested module requires root import coupling, a `go.work`, or factory capability changes.
-- Stop before any non-loopback proof dependency or external infrastructure.
+- Do not modify factory catalog or validation rules in `internal/factory/` during this golden-specimen slice.
+- Stop before provisioning any external infrastructure or outbound SaaS telemetry.
 
 ## Evidence
 
-- Verified: nested `make check` and `make invariants` pass locally with race detection, strict linting, and the planned incident snapshot regression test.
-- Verified: loopback ports moved from `1950x` to `1930x` to eliminate any overlap with `ingress-tunnel`.
+- Verified: root `make check`, `make review-demo`, and `make review-invariants` pass across the combined seven-specimen tree with race detector and zero linter issues.
+- Verified: blind browser and adversarial HTTP audit passed on the embedded light-mode Studio (`0` console errors, hunk-scoped thread retention, mobile `390px` layout, and `gitleaks` git history clean).
 
 ## Handoff
 
-- Last: rebased onto `main` after #5, #6, and #7, snapshotted incident state on planned notifications, and moved loopback ports to `1930x`.
-- Next: verify green GitHub Actions checks (including Docker Alertmanager `incident-demo`) on PR #8 and merge onto `main`.
+- Last: rebased `specimens/code-review` onto `main` after landing PRs #5–#8 and indexed all seven golden specimens in `README.md` and `REAPER.yaml`.
+- Next: open the pull request, verify all eight GitHub Actions CI jobs pass green, and merge onto `main`.

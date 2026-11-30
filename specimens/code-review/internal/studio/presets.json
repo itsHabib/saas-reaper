@@ -1,0 +1,66 @@
+{
+  "presets": [
+    {
+      "id": "go-webhook-sql",
+      "title": "Go Payment Webhook & Order Store",
+      "language": "Go",
+      "repo": "acme/payments-service",
+      "prNumber": 104,
+      "summary": "Stage 0 catches SQL concat, hardcoded secret, unbounded body read, and timeout-free http.Get in 0 ms; Stage 1 catches unrolled tx + shared map write + P3 naming nit; Commit 2 fixes File 1 & Hunk 2 while leaving Hunk 3 untouched so SQLite skips it and auto-resolves fixed threads.",
+      "commit1": {
+        "sha": "c104a11",
+        "label": "Commit 1 — Initial PR (3 hunks)",
+        "diff": "diff --git a/internal/orders/query.go b/internal/orders/query.go\n--- a/internal/orders/query.go\n+++ b/internal/orders/query.go\n@@ -10,5 +10,15 @@\n func LookupOrder(ctx context.Context, db *sql.DB, id string) (string, error) {\n-\t_ = ctx\n-\t_ = db\n-\treturn \"\", nil\n+\tq := fmt.Sprintf(\"SELECT state FROM orders WHERE id = '%s'\", id)\n+\ttx, err := db.BeginTx(ctx, nil)\n+\tif err != nil {\n+\t\treturn \"\", err\n+\t}\n+\tvar state string\n+\tif err := tx.QueryRowContext(ctx, q).Scan(&state); err != nil {\n+\t\treturn \"\", err\n+\t}\n+\tif err := tx.Commit(); err != nil {\n+\t\treturn \"\", err\n+\t}\n+\treturn state, nil\n }\ndiff --git a/internal/payments/webhook.go b/internal/payments/webhook.go\n--- a/internal/payments/webhook.go\n+++ b/internal/payments/webhook.go\n@@ -14,4 +14,13 @@\n func HandleChargeWebhook(w http.ResponseWriter, r *http.Request) {\n-\tw.WriteHeader(http.StatusNotImplemented)\n+\tconst webhookSigningSecret = \"reaper_live_demo_hardcoded_99887766\"\n+\tbody, err := io.ReadAll(r.Body)\n+\tif err != nil {\n+\t\thttp.Error(w, \"bad body\", http.StatusBadRequest)\n+\t\treturn\n+\t}\n+\tevtID := r.Header.Get(\"X-Event-Id\")\n+\trecentEvents[evtID] = len(body)\n+\t_ = webhookSigningSecret\n+\tw.WriteHeader(http.StatusAccepted)\n }\n \n@@ -48,4 +57,8 @@\n func notifySettlement(notifyURL string) error {\n-\t_ = notifyURL\n-\treturn nil\n+\tresp, err := http.Get(notifyURL)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\tdefer resp.Body.Close()\n+\treturn nil\n }\n"
+      },
+      "commit2": {
+        "sha": "c104b22",
+        "label": "Commit 2 — Fix SQL & Body Cap (2 hunks updated, 1 untouched)",
+        "diff": "diff --git a/internal/orders/query.go b/internal/orders/query.go\n--- a/internal/orders/query.go\n+++ b/internal/orders/query.go\n@@ -10,5 +10,16 @@\n func LookupOrder(ctx context.Context, db *sql.DB, id string) (string, error) {\n-\t_ = ctx\n-\t_ = db\n-\treturn \"\", nil\n+\tconst orderQuery = \"SELECT state FROM orders WHERE id = ?\"\n+\ttx, err := db.BeginTx(ctx, nil)\n+\tif err != nil {\n+\t\treturn \"\", err\n+\t}\n+\tdefer tx.Rollback()\n+\tvar state string\n+\tif err := tx.QueryRowContext(ctx, orderQuery, id).Scan(&state); err != nil {\n+\t\treturn \"\", err\n+\t}\n+\tif err := tx.Commit(); err != nil {\n+\t\treturn \"\", err\n+\t}\n+\treturn state, nil\n }\ndiff --git a/internal/payments/webhook.go b/internal/payments/webhook.go\n--- a/internal/payments/webhook.go\n+++ b/internal/payments/webhook.go\n@@ -14,4 +14,13 @@\n func HandleChargeWebhook(w http.ResponseWriter, r *http.Request) {\n-\tw.WriteHeader(http.StatusNotImplemented)\n+\twebhookSigningSecret := os.Getenv(\"WEBHOOK_SIGNING_SECRET\")\n+\tbody, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))\n+\tif err != nil {\n+\t\thttp.Error(w, \"bad body\", http.StatusBadRequest)\n+\t\treturn\n+\t}\n+\tevtID := r.Header.Get(\"X-Event-Id\")\n+\trecordEventSafe(evtID, len(body))\n+\t_ = webhookSigningSecret\n+\tw.WriteHeader(http.StatusAccepted)\n }\n \n@@ -48,4 +57,8 @@\n func notifySettlement(notifyURL string) error {\n-\t_ = notifyURL\n-\treturn nil\n+\tresp, err := http.Get(notifyURL)\n+\tif err != nil {\n+\t\treturn err\n+\t}\n+\tdefer resp.Body.Close()\n+\treturn nil\n }\n"
+      }
+    },
+    {
+      "id": "ts-tenant-idor",
+      "title": "TypeScript Multi-Tenant Invoice Endpoint",
+      "language": "TypeScript",
+      "repo": "acme/billing-api",
+      "prNumber": 218,
+      "summary": "Catches missing organizationId tenant scoping (IDOR) corroborated across passes, floating unawaited audit promise, and innerHTML XSS sink; Commit 2 scopes the query and awaits the audit log.",
+      "commit1": {
+        "sha": "t218a01",
+        "label": "Commit 1 — Initial Invoice Handler",
+        "diff": "diff --git a/src/routes/invoices.ts b/src/routes/invoices.ts\n--- a/src/routes/invoices.ts\n+++ b/src/routes/invoices.ts\n@@ -22,3 +22,10 @@\n export async function getInvoiceHandler(req: Request, res: Response, previewEl: HTMLElement) {\n-  return res.status(501).json({ error: \"not implemented\" });\n+  const id = req.params.invoiceId;\n+  const d = await db.invoices.findUnique({ where: { id } });\n+  if (!d) {\n+    return res.status(404).json({ error: \"missing\" });\n+  }\n+  auditLog.record({ action: \"invoice.read\", invoiceId: id });\n+  previewEl.innerHTML = d.memoHtml;\n+  return res.status(200).json(d);\n }\n"
+      },
+      "commit2": {
+        "sha": "t218b02",
+        "label": "Commit 2 — Add Tenant Scope & Await Audit",
+        "diff": "diff --git a/src/routes/invoices.ts b/src/routes/invoices.ts\n--- a/src/routes/invoices.ts\n+++ b/src/routes/invoices.ts\n@@ -22,3 +22,10 @@\n export async function getInvoiceHandler(req: Request, res: Response, previewEl: HTMLElement) {\n-  return res.status(501).json({ error: \"not implemented\" });\n+  const invoiceId = req.params.invoiceId;\n+  const invoiceRecord = await db.invoices.findFirst({ where: { id: invoiceId, organizationId: req.session.organizationId } });\n+  if (!invoiceRecord) {\n+    return res.status(404).json({ error: \"missing\" });\n+  }\n+  await auditLog.record({ action: \"invoice.read\", invoiceId, organizationId: req.session.organizationId });\n+  previewEl.textContent = invoiceRecord.memoText;\n+  return res.status(200).json(invoiceRecord);\n }\n"
+      }
+    },
+    {
+      "id": "py-worker-shell",
+      "title": "Python Async Export Worker",
+      "language": "Python",
+      "repo": "acme/export-worker",
+      "prNumber": 309,
+      "summary": "Flags subprocess.Popen(..., shell=True) command injection, mutable default jobs=[] state leak across invocations, and timeout-free requests.post outbound call.",
+      "commit1": {
+        "sha": "p309a10",
+        "label": "Commit 1 — Batch Export Worker",
+        "diff": "diff --git a/worker/export_jobs.py b/worker/export_jobs.py\n--- a/worker/export_jobs.py\n+++ b/worker/export_jobs.py\n@@ -8,3 +8,5 @@\n-def enqueue_batch():\n-    return []\n+def enqueue_batch(jobs=[]):\n+    jobs.append(\"export_summary\")\n+    res = len(jobs)\n+    return list(jobs)\n \n@@ -30,2 +32,6 @@\n def archive_and_notify(archive_path: str, source_dir: str, callback_url: str) -> int:\n-    return 0\n+    cmd = f\"tar -czf {archive_path} {source_dir}\"\n+    proc = subprocess.Popen(cmd, shell=True)\n+    proc.wait()\n+    requests.post(callback_url, json={\"archive\": archive_path, \"code\": proc.returncode})\n+    return proc.returncode\n"
+      }
+    },
+    {
+      "id": "torture-hunk-nitpicks",
+      "title": "Out-of-Hunk & Nitpick Stress Diff",
+      "language": "Go",
+      "repo": "acme/checkout-core",
+      "prNumber": 412,
+      "summary": "Clean small hunk at lines 40..48 with minor variable naming quirks to prove Stage 2 suppresses P3 bikeshedding under P2 floor and promotes any out-of-hunk references cleanly with zero GitHub 422 errors.",
+      "commit1": {
+        "sha": "n412a01",
+        "label": "Commit 1 — Totals Helper Refactor",
+        "diff": "diff --git a/internal/cart/totals.go b/internal/cart/totals.go\n--- a/internal/cart/totals.go\n+++ b/internal/cart/totals.go\n@@ -40,7 +40,9 @@\n func ComputeSubtotalCents(items []LineItem) int64 {\n-\tvar sum int64\n-\tfor _, it := range items {\n-\t\tsum += it.UnitCents * it.Quantity\n+\tvar x int64\n+\tfor _, it := range items {\n+\t\ttmp := it.UnitCents * it.Quantity\n+\t\tx += tmp\n \t}\n-\treturn sum\n+\tres := x\n+\treturn res\n }\n"
+      }
+    }
+  ]
+}

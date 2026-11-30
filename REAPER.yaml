@@ -14,6 +14,8 @@ specimens:
     path: specimens/incident-escalation
   - name: ingress-tunnel
     path: specimens/ingress-tunnel
+  - name: code-review
+    path: specimens/code-review
 
 factory:
   languages:
