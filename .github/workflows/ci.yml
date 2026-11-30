@@ -34,6 +34,7 @@ jobs:
             specimens/audit-ledger/go.sum
             specimens/notification-routing/go.sum
             specimens/incident-escalation/go.sum
+            specimens/code-review/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -76,6 +77,7 @@ jobs:
             specimens/audit-ledger/go.sum
             specimens/notification-routing/go.sum
             specimens/incident-escalation/go.sum
+            specimens/code-review/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -152,6 +154,7 @@ jobs:
             specimens/audit-ledger/go.sum
             specimens/notification-routing/go.sum
             specimens/incident-escalation/go.sum
+            specimens/code-review/go.sum
       - name: Set up Node.js
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -194,6 +197,7 @@ jobs:
             specimens/audit-ledger/go.sum
             specimens/notification-routing/go.sum
             specimens/incident-escalation/go.sum
+            specimens/code-review/go.sum
       - name: Set up Python
         uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
@@ -224,6 +228,7 @@ jobs:
             specimens/audit-ledger/go.sum
             specimens/notification-routing/go.sum
             specimens/incident-escalation/go.sum
+            specimens/code-review/go.sum
       - name: Install local proof tools
         run: sudo apt-get update && sudo apt-get install --yes curl jq
       - name: Install pinned proof dependencies
@@ -258,6 +263,29 @@ jobs:
         run: make incident-demo
       - name: Run loopback-only incident invariants
         run: make incident-invariants
+
+  review-proof:
+    name: Code review cascade, hunk bounds, and delta invariants
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
+        with:
+          go-version: 1.26.5
+          cache-dependency-path: |
+            go.sum
+            specimens/code-review/go.sum
+      - name: Install local proof tools
+        run: sudo apt-get update && sudo apt-get install --yes curl jq ripgrep shellcheck
+      - name: Install pinned proof dependencies
+        run: make -C specimens/code-review setup
+      - name: Run loopback-only code review proofs
+        run: make review-demo review-invariants
 
   secrets:
     name: Secret history scan

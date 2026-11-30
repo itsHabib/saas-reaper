@@ -21,3 +21,4 @@ make -C specimens/audit-ledger setup
 make -C specimens/notification-routing setup
 make -C specimens/incident-escalation setup
 make -C specimens/ingress-tunnel setup
+make -C specimens/code-review setup

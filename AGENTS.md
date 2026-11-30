@@ -1,13 +1,14 @@
 # Agent operating guide
 
-This repository contains the SaaS Reaper factory and six customer-owned golden
+This repository contains the SaaS Reaper factory and seven customer-owned golden
 specimens: the root Go feature-flag service, the independent Go outbound
 webhook-delivery module under `specimens/webhook-delivery/`, the independent
 Go append-only audit ledger under `specimens/audit-ledger/`, the independent
 Go notification-routing module under `specimens/notification-routing/`, the
 independent Go incident-escalation module under `specimens/incident-escalation/`,
-and the independent ingress-tunnel module under `specimens/ingress-tunnel/`. The
-factory still composes feature-flag services only. The proofs are intentionally bounded;
+the independent ingress-tunnel module under `specimens/ingress-tunnel/`, and
+the independent Go pull-request code-review module under `specimens/code-review/`.
+The factory still composes feature-flag services only. The proofs are intentionally bounded;
 preserve their compatibility rules unless the operator explicitly expands them.
 
 `AGENTS.md` and `CLAUDE.md` are paired entrypoints. Keep them byte-identical.
@@ -70,6 +71,8 @@ make incident-invariants
 make tunnel-demo
 make tunnel-invariants
 make tunnel-deploy-check
+make review-demo
+make review-invariants
 make check
 ```
 
@@ -226,6 +229,8 @@ Agents may implement an operator-requested change and run validation. They may n
 - Ingress tunnel: change only `specimens/ingress-tunnel/`; run `make check`,
   `make tunnel-demo`, `make tunnel-invariants`, and `make tunnel-deploy-check`
   from the repository root.
+- Code review: change only `specimens/code-review/`; run `make check`,
+  `make review-demo`, and `make review-invariants` from the repository root.
 
 ## Done means evidence
 

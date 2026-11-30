@@ -2,6 +2,7 @@
 	audit-demo audit-invariants audit-proof \
 	notification-demo notification-invariants notification-proof \
 	incident-demo incident-invariants incident-proof \
+	review-demo review-invariants review-proof \
 	check verify tunnel-demo tunnel-invariants tunnel-deploy-check tunnel-proof
 
 setup:
@@ -59,7 +60,15 @@ tunnel-deploy-check: setup
 
 tunnel-proof: check tunnel-demo tunnel-invariants tunnel-deploy-check
 
+review-demo: setup
+	$(MAKE) -C specimens/code-review demo
+
+review-invariants: setup
+	$(MAKE) -C specimens/code-review invariants
+
+review-proof: check review-demo review-invariants
+
 check: setup
 	./scripts/check.sh
 
-verify: product-demo webhook-proof audit-proof notification-proof incident-proof tunnel-proof
+verify: product-demo webhook-proof audit-proof notification-proof incident-proof tunnel-proof review-proof

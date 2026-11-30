@@ -58,6 +58,16 @@ make product-demo
 
 ## Golden specimens
 
+| Capability | Specimen path | Protocol / verification referee | Runnable proof |
+| --- | --- | --- | --- |
+| Feature flags | `.` (root) + factory packs | OpenFeature OFREP 0.3.0 Go/TS/Python SDKs | `make demo` / `make product-demo` |
+| Outbound webhook delivery | [`specimens/webhook-delivery`](specimens/webhook-delivery) | Official Standard Webhooks Go/JS/Python verifiers | `make webhook-proof` |
+| Tamper-evident audit ledger | [`specimens/audit-ledger`](specimens/audit-ledger) | Independent zero-shared-code Python SHA-256 chain verifier | `make audit-proof` |
+| Notification routing | [`specimens/notification-routing`](specimens/notification-routing) | `emersion/go-smtp` server + Slack incoming-webhook receiver | `make notification-proof` |
+| Incident escalation & paging | [`specimens/incident-escalation`](specimens/incident-escalation) | Unmodified Prometheus Alertmanager (Events API v2) + Standard Webhooks + SMTP | `make incident-proof` |
+| Ingress tunnel | [`specimens/ingress-tunnel`](specimens/ingress-tunnel) | Multiplexed WebSocket/yamux edge + Terraform AWS/GCP packs | `make tunnel-proof` |
+| Pull-request code review | [`specimens/code-review`](specimens/code-review) | Wire-strict GitHub REST Reviews `422` hunk validator + HMAC + incremental delta | `make review-proof` |
+
 The root Go service remains the first customer-owned specimen. It asks whether
 a small SaaS capability can arrive runnable, understandable, and safe for an
 agent to adapt to a customer's domain.
@@ -105,7 +115,7 @@ make webhook-invariants
 make webhook-proof
 ```
 
-The third specimen lives in
+The audit-ledger specimen lives in
 [`specimens/audit-ledger`](specimens/audit-ledger). Hosted audit-log products
 charge per event for an append-only store whose essential mechanism is a
 sequence number, a SHA-256 hash chain, and an export. The independent nested
@@ -211,6 +221,31 @@ make tunnel-invariants
 make tunnel-deploy-check
 # static checks plus all three
 make tunnel-proof
+```
+
+The code-review specimen lives in
+[`specimens/code-review`](specimens/code-review). Hosted pull-request review
+bots charge per developer seat to verify a webhook HMAC, fetch a unified diff,
+run prompt passes, and post back to GitHub's Reviews API—routing proprietary
+source code through a third-party vendor and re-reviewing unchanged files on
+every push. The specimen ships a single Go binary and SQLite store with
+three-way credential separation, an exact unified-diff hunk coordinate resolver
+that prevents out-of-hunk `422` review failures, SHA-256 hunk caching for
+incremental delta-only re-reviews and hunk-scoped thread resolution, stale-head
+cancellation when newer commits arrive mid-flight, a three-stage review cascade
+(zero-token deterministic diff guards, parallel specialist passes with
+bring-your-own model or offline deterministic execution, and a corroboration
+Signal Judge that strips style nitpicks and verifies `suggestion` indentation),
+plus an opt-in light-mode PR Review and Cost-Reaper Studio behind
+`REAPER_ENABLE_STUDIO=1`.
+
+Run the code-review proofs on loopback without external network calls:
+
+```sh
+make review-demo
+make review-invariants
+# static checks plus both runnable proofs
+make review-proof
 ```
 
 ## Frontier work contract

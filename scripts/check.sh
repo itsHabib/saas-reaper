@@ -30,3 +30,4 @@ make -C specimens/audit-ledger check
 make -C specimens/notification-routing check
 make -C specimens/incident-escalation check
 make -C specimens/ingress-tunnel check
+make -C specimens/code-review check
