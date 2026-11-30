@@ -1,9 +1,10 @@
 # Agent operating guide
 
-This repository contains the SaaS Reaper factory and four customer-owned golden
+This repository contains the SaaS Reaper factory and five customer-owned golden
 specimens: the root Go feature-flag service, the independent Go outbound
 webhook-delivery module under `specimens/webhook-delivery/`, the independent
-Go append-only audit ledger under `specimens/audit-ledger/`, and the
+Go append-only audit ledger under `specimens/audit-ledger/`, the independent
+Go notification-routing module under `specimens/notification-routing/`, and the
 independent ingress-tunnel module under `specimens/ingress-tunnel/`. The
 factory still composes feature-flag services only. The proofs are intentionally bounded;
 preserve their compatibility rules unless the operator explicitly expands them.
@@ -21,9 +22,10 @@ Read, in order:
 5. The nearest package source and tests for the change.
 6. The relevant repo skill under `skills/`.
 
-Webhook specimen work also reads `specimens/webhook-delivery/README.md`. Keep
-that module independent: do not add a root import, `go.work`, or webhook
-capability to the factory as part of specimen maintenance.
+Webhook specimen work also reads `specimens/webhook-delivery/README.md`, and
+notification specimen work reads `specimens/notification-routing/README.md`.
+Keep each module independent: do not add a root import, `go.work`, or a webhook
+or notification capability to the factory as part of specimen maintenance.
 
 Audit ledger specimen work reads `specimens/audit-ledger/README.md`. That
 module keeps chain policy in `internal/ledger`, HTTP in `internal/api`, and
@@ -57,6 +59,10 @@ make demo
 make product-demo
 make webhook-demo
 make webhook-invariants
+make audit-demo
+make audit-invariants
+make notification-demo
+make notification-invariants
 make tunnel-demo
 make tunnel-invariants
 make tunnel-deploy-check
@@ -72,6 +78,11 @@ paths and unsafe combinations; it must never apply external infrastructure.
 Run both webhook proof commands after changes to webhook policy, signing,
 transport, persistence, worker behavior, official verifier pins, or fixtures.
 Their traffic must remain on loopback with an injectable retry clock.
+
+Run both notification proof commands after changes to notification policy,
+template rendering, either transport, persistence, worker behavior, or sink
+fixtures. Their traffic must remain on loopback ports `1940x` with an injectable
+retry clock.
 
 Run all three tunnel proof commands after changes to tunnel policy, the link,
 the edge, the agent, persistence, proof fixtures, or either deployment pack. Their traffic
@@ -200,6 +211,11 @@ Agents may implement an operator-requested change and run validation. They may n
 - Storage: change one `internal/store/<mechanism>`; run the store contract, restart, conflict, and atomic-audit tests.
 - Webhook delivery: change only `specimens/webhook-delivery/`; run `make check`,
   `make webhook-demo`, and `make webhook-invariants` from the repository root.
+- Audit ledger: change only `specimens/audit-ledger/`; run `make check`,
+  `make audit-demo`, and `make audit-invariants` from the repository root.
+- Notification routing: change only `specimens/notification-routing/`; run
+  `make check`, `make notification-demo`, and `make notification-invariants`
+  from the repository root.
 - Ingress tunnel: change only `specimens/ingress-tunnel/`; run `make check`,
   `make tunnel-demo`, `make tunnel-invariants`, and `make tunnel-deploy-check`
   from the repository root.

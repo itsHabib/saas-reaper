@@ -1,4 +1,7 @@
-.PHONY: setup work demo product-demo webhook-demo webhook-invariants webhook-proof audit-demo audit-invariants audit-proof check verify tunnel-demo tunnel-invariants tunnel-deploy-check tunnel-proof
+.PHONY: setup work demo product-demo webhook-demo webhook-invariants webhook-proof \
+	audit-demo audit-invariants audit-proof \
+	notification-demo notification-invariants notification-proof \
+	check verify tunnel-demo tunnel-invariants tunnel-deploy-check tunnel-proof
 
 setup:
 	./scripts/setup.sh
@@ -28,6 +31,14 @@ audit-invariants: setup
 
 audit-proof: check audit-demo audit-invariants
 
+notification-demo: setup
+	$(MAKE) -C specimens/notification-routing demo
+
+notification-invariants: setup
+	$(MAKE) -C specimens/notification-routing invariants
+
+notification-proof: check notification-demo notification-invariants
+
 tunnel-demo: setup
 	$(MAKE) -C specimens/ingress-tunnel demo
 
@@ -42,4 +53,4 @@ tunnel-proof: check tunnel-demo tunnel-invariants tunnel-deploy-check
 check: setup
 	./scripts/check.sh
 
-verify: product-demo webhook-proof audit-demo audit-invariants tunnel-proof
+verify: product-demo webhook-proof audit-proof notification-proof tunnel-proof
