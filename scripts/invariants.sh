@@ -71,6 +71,7 @@ stop_service() {
     fail "service kept serving for five seconds after a stop signal"
   fi
   (
+    trap - EXIT
     sleep 5
     kill -9 "$server_pid" 2> /dev/null
   ) &
